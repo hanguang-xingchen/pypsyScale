@@ -184,6 +184,8 @@ class Shell:
         draft.setdefault('answers', {})
         index = min(int(draft.get('currentIndex') or 0), len(items) - 1)
         self.current = {'scale': scale, 'items': items, 'draft': draft, 'index': index}
+        self._focus_index = self._initial_focus_index()
+        self._keyboard_active = False
 
         head = dom.h('div', cls='card stack')
         progress = dom.h('div', cls='progress')
@@ -192,6 +194,7 @@ class Shell:
         q_index = dom.h('p', cls='q-index', el_id='q-index')
         q_text = dom.h('p', cls='q-text', el_id='q-text')
         options = dom.h('div', cls='option-list', el_id='option-list')
+        kb_hint = dom.h('p', cls='keyboard-hint', text=self.t('keyboard_hint'), el_id='keyboard-hint')
         sheet = dom.h('aside', cls='answer-sheet collapsed', el_id='answer-sheet')
         sheet_toggle = dom.h('button', cls='answer-sheet-toggle', el_id='answer-sheet-toggle',
                              text='▶', attrs={'type': 'button', 'aria-expanded': 'false',
@@ -210,12 +213,13 @@ class Shell:
         prev = dom.h('button', cls='btn btn-ghost', el_id='btn-prev', text=self.t('btn_prev'))
         nxt = dom.h('button', cls='btn btn-primary', el_id='btn-next', text=self.t('btn_next'))
         dom.add(nav, prev, nxt)
-        dom.add(head, q_index, progress, q_text, options, nav)
+        dom.add(head, q_index, progress, q_text, options, kb_hint, nav)
         dom.add(root, head, sheet)
 
         self.bag.on(prev, 'click', lambda *_: spawn(self.move(-1)))
         self.bag.on(nxt, 'click', lambda *_: spawn(self.advance()))
         self.bag.on(sheet_toggle, 'click', lambda *_: self.toggle_sheet())
+        self.bag.on(dom.doc(), 'keydown', lambda ev: self._on_key(ev))
 
         self.render_question()
 
@@ -231,13 +235,21 @@ class Shell:
         dom.by_id('progress-fill').style.width = f'{int((idx + 1) / len(items) * 100)}%'
 
         list_node = dom.clear(dom.by_id('option-list'))
-        for opt in item.options:
-            row = dom.h('label', cls='option-item' + (' selected' if selected == opt.value else ''))
+        letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        for i, opt in enumerate(item.options):
+            is_selected = selected == opt.value
+            is_focused = self._keyboard_active and i == self._focus_index
+            row = dom.h('label', cls='option-item'
+                        + (' selected' if is_selected else '')
+                        + (' focused' if is_focused else ''))
+            label = dom.h('span', cls='option-label')
+            shortcut = dom.h('span', cls='option-shortcut', text=f'[{letters[i]}]')
             mark = dom.h('span', text=opt.text)
-            dom.add(row, dom.h('input', attrs={'type': 'radio', 'name': f'q_{item.q_id}'}), mark)
-            if selected == opt.value:
-                row.firstChild.checked = True
-            self.bag.on(row, 'click', lambda _ev, value=opt.value, qid=item.q_id: spawn(self.pick(qid, value)))
+            dom.add(label, shortcut, mark)
+            dom.add(row, dom.h('input', attrs={'type': 'radio', 'name': f'q_{item.q_id}'}), label)
+            if is_selected:
+                row.querySelector('input').checked = True
+            self.bag.on(row, 'click', lambda _ev, value=opt.value, qid=item.q_id: self._on_option_click(qid, value))
             dom.add(list_node, row)
 
         sheet_node = dom.clear(dom.by_id('answer-sheet-grid'))
@@ -265,6 +277,83 @@ class Shell:
         dom.by_id('btn-next').textContent = self.t('btn_submit') if last else self.t('btn_next')
         dom.by_id('btn-next').disabled = selected is None
         dom.by_id('btn-prev').disabled = idx == 0
+
+        self._focus_index = max(0, min(self._focus_index, len(items) - 1))
+
+    def _initial_focus_index(self):
+        """已选中的选项优先，否则回到第一个。"""
+        if not self.current:
+            return 0
+        selected = self.current['draft']['answers'].get(str(self.current['items'][self.current['index']].q_id))
+        if selected is not None:
+            item = self.current['items'][self.current['index']]
+            for i, opt in enumerate(item.options):
+                if opt.value == selected:
+                    return i
+        return 0
+
+    def _on_key(self, event):
+        """键盘事件分发：只处理答题视图的按键。"""
+        if self.view != 'scale' or not self.current:
+            return
+        key = event.key
+        item = self.current['items'][self.current['index']]
+        n_opts = len(item.options)
+
+        if key == 'ArrowUp':
+            event.preventDefault()
+            self._keyboard_active = True
+            self._focus_index = (self._focus_index - 1) % n_opts
+            self.render_question()
+        elif key == 'ArrowDown':
+            event.preventDefault()
+            self._keyboard_active = True
+            self._focus_index = (self._focus_index + 1) % n_opts
+            self.render_question()
+        elif key == 'Enter':
+            event.preventDefault()
+            spawn(self._enter_select_and_advance())
+        elif key == 'ArrowLeft':
+            event.preventDefault()
+            spawn(self.move(-1))
+        elif key == 'ArrowRight':
+            event.preventDefault()
+            spawn(self.move(1))
+        elif key.lower() in 'abcdefghijklmnopqrstuvwxyz':
+            idx = ord(key.lower()) - ord('a')
+            if 0 <= idx < n_opts:
+                event.preventDefault()
+                spawn(self._select_by_letter(idx))
+
+    async def _select_by_letter(self, idx):
+        """按字母选中选项并自动跳下一题。"""
+        state = self.current
+        item = state['items'][state['index']]
+        opt = item.options[idx]
+        await self.pick(item.q_id, opt.value)
+        self.render_question()
+        await asyncio.sleep(0.15)
+        if state['index'] < len(state['items']) - 1:
+            await self.move(1)
+        self._focus_index = 0
+
+    def _on_option_click(self, qid, value):
+        """鼠标点击选项：清除键盘焦点状态并选中。"""
+        self._keyboard_active = False
+        spawn(self.pick(qid, value))
+
+    async def _enter_select_and_advance(self):
+        """回车键：选中当前聚焦选项（若未选），然后下一题/提交。"""
+        state = self.current
+        item = state['items'][state['index']]
+        draft = state['draft']
+        qid_str = str(item.q_id)
+        if qid_str not in draft['answers']:
+            opt = item.options[self._focus_index]
+            await self.pick(item.q_id, opt.value)
+            self.render_question()
+            await asyncio.sleep(0.15)
+        await self.advance()
 
     def toggle_sheet(self):
         sheet = dom.by_id('answer-sheet')

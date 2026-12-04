@@ -1,6 +1,6 @@
 {
   "zh-CN": {
-    "app_title": "psyCore 实验版",
+    "app_title": "psyCore",
     "engine_booting": "正在启动分析引擎（首次加载需要下载运行时，请稍候）",
     "engine_ready": "引擎已就绪",
     "engine_failed": "引擎启动失败，请改用轻量版",
@@ -52,10 +52,12 @@
     "chart_factor_title": "因子明细",
     "factor_name": "因子",
     "factor_score": "均分",
-    "factor_level": "等级"
+    "factor_level": "等级",
+    "keyboard_hint": "键盘：↑↓ 移动焦点 · 回车 选中并下一题 · ←→ 换题 · A/B/C/D 直接选中并跳转",
+    "keyboard_shortcut_label": "快捷键"
   },
   "zh-TW": {
-    "app_title": "psyCore 實驗版",
+    "app_title": "psyCore",
     "engine_booting": "正在啟動分析引擎（首次載入需要下載執行時，請稍候）",
     "engine_ready": "引擎已就緒",
     "engine_failed": "引擎啟動失敗，請改用輕量版",
@@ -107,6 +109,8 @@
     "chart_factor_title": "因子明細",
     "factor_name": "因子",
     "factor_score": "均分",
-    "factor_level": "等級"
+    "factor_level": "等級",
+    "keyboard_hint": "鍵盤：↑↓ 移動焦點 ·  enter 選中並下一題 · ←→ 換題 · A/B/C/D 直接選中並跳轉",
+    "keyboard_shortcut_label": "快捷鍵"
   }
 }

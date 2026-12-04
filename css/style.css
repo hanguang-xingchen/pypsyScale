@@ -1,4 +1,4 @@
-/* pypsyScale 实验版基线样式：沿用 psyScale 的治愈粉基调，先保证能用与响应式，
+/* pypsyScale 基线样式：沿用 psyScale 的治愈粉基调，先保证能用与响应式，
    不做过度装饰——本阶段重点是引擎与单页壳的可行性。 */
 :root {
   --pink-50: #fff0f6;
@@ -66,9 +66,25 @@ body {
 .option-item {
   display: flex; align-items: center; gap: 10px; padding: 13px 14px;
   border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer;
+  position: relative;
 }
 .option-item.selected { border-color: var(--pink-500); background: var(--pink-50); }
+.option-item.focused { border-color: var(--pink-500); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18); }
 .option-item input { accent-color: var(--pink-500); }
+.option-label { display: flex; align-items: center; gap: 6px; flex: 1; }
+.option-shortcut {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 22px; padding: 0 5px;
+  border-radius: 4px; background: var(--pink-100); color: var(--pink-500);
+  font-size: 12px; font-weight: 600; font-family: monospace;
+  flex-shrink: 0;
+}
+.option-item.selected .option-shortcut { background: var(--pink-500); color: #fff; }
+
+.keyboard-hint {
+  font-size: 12px; color: var(--ink-soft); text-align: center;
+  margin: 6px 0 0; user-select: none;
+}
 
 /* 答题卡：桌面端右侧可折叠面板（对齐 psyScale） */
 :root { --answer-sheet-w: 330px; }
