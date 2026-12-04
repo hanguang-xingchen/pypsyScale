@@ -159,7 +159,9 @@ body {
 .advice { margin: 14px 0 0; color: var(--ink); }
 .flag-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #fff4e5; color: #8c4a00; font-size: 14px; }
 
-.chart-holder { min-height: 60px; margin-top: 10px; }
+.chart-holder { min-height: 200px; margin-top: 10px; width: 100%; position: relative; }
+.chart-holder .js-plotly-plot, .chart-holder .plotly { width: 100% !important; height: 100% !important; }
+.chart-holder svg.main-svg { width: 100% !important; }
 .chart-fallback { display: grid; gap: 6px; }
 .chart-fallback .bar { display: grid; grid-template-columns: 42px 1fr 34px; gap: 8px; align-items: center; font-size: 13px; }
 .chart-fallback .bar-track { height: 10px; background: var(--pink-100); border-radius: 999px; overflow: hidden; }

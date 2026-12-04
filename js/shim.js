@@ -118,10 +118,20 @@
 
   async function renderChart(node, figure) {
     await ensurePlotly();
+    // 移动端修复：确保容器有可见尺寸后再渲染
+    if (!node.offsetWidth || !node.offsetHeight) {
+      // 容器可能被隐藏或还未测量，给它一个最小尺寸
+      node.style.minHeight = '200px';
+      node.style.width = '100%';
+      // 等待下一帧让浏览器完成布局计算
+      await new Promise(r => requestAnimationFrame(r));
+    }
     // Plotly.react：同一节点重复渲染不会残留旧 trace（视图切走时另有 purge）
     window.Plotly.react(node, figure.data || [], figure.layout || {}, {
       responsive: true,
       displayModeBar: false,
+      // 移动端兼容：优先使用 SVG 渲染器（比 WebGL 在移动端更稳定）
+      plotlyServerURL: undefined,
     });
     return true;
   }

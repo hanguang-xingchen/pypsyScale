@@ -16,6 +16,7 @@ import js
 from pyodide.ffi import create_proxy, to_js
 
 import charts
+from charts import ChartError
 import dom
 import report as report_mod
 from draft_store import DraftStore
@@ -362,8 +363,10 @@ class Shell:
             dom.add(card, dom.h('p', cls='flag-box', text=self.t('flag_' + flag)))
         dom.add(root, card)
 
-        await self.render_charts(root, scale, items, payload)
+        # 先渲染按钮和操作区（不依赖 Plotly），让用户可以先看到下载按钮
         self.render_actions(root, scale, items, payload)
+        # 图表异步渲染（不阻塞按钮显示）
+        spawn(self.render_charts(root, scale, items, payload))
 
     async def render_charts(self, root, scale, items, payload):
         holder = dom.h('div', cls='card stack')
@@ -550,10 +553,20 @@ class Shell:
             return
         import pyodide_js
 
-        await pyodide_js.loadPackage(to_js(['micropip']))
-        import micropip
-        await micropip.install('plotly')
-        Shell._plotly_ready = True
+        try:
+            import asyncio
+            # 移动端网络可能较慢，给 micropip 安装设置超时
+            async def _install():
+                await pyodide_js.loadPackage(to_js(['micropip']))
+                import micropip
+                await micropip.install('plotly')
+
+            await asyncio.wait_for(_install(), timeout=60.0)
+            Shell._plotly_ready = True
+        except asyncio.TimeoutError:
+            raise ChartError('Plotly 安装超时，请检查网络连接')
+        except Exception as exc:
+            raise ChartError(f'Plotly 安装失败：{exc}')
 
 
 def figures_to_json(fig):
