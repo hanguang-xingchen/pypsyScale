@@ -65,6 +65,17 @@ def wrap(text: str, width: int) -> "list[str]":
     return lines
 
 
+# ASCII 艺术字标题（pypsyScale 紧凑终端风）
+PSY_ASCII = [
+    " ██████╗ ███████╗████████╗    ____        _      ",
+    " ██╔══██╗██╔════╝╚══██╔══╝   |  _ \\  __ _| |_ __ ",
+    " ██████╔╝█████╗     | |      | |_) |/ _` | | '_ \\",
+    " ██╔═══╝ ██╔══╝     | |      |  _ <| (_| | | | | |",
+    " ██║     ███████╗   | |      | |_) | (_| | | | | |",
+    " ╚═╝     ╚══════╝   ╚═╝      |____/ \\__,_|_|_| |_|",
+]
+
+
 class App:
     def __init__(self, stdscr):
         self.stdscr = stdscr
@@ -223,12 +234,16 @@ class App:
 
     # ------------------------------------------------------------ 绘制
     def _flash(self, text):
-        """加载期间的一屏居中提示。"""
+        """加载期间的一屏居中提示（ASCII 艺术字 + 状态文案）。"""
         self.stdscr.erase()
         h, w = self.stdscr.getmaxyx()
-        title = "pypsyScale-TUI"
-        self._add(h // 2 - 1, max(0, (w - cell_width(title)) // 2), title, curses.A_BOLD)
-        self._add(h // 2, max(0, (w - cell_width(text)) // 2), text, curses.A_BOLD)
+        art_h = len(PSY_ASCII)
+        art_w = len(PSY_ASCII[0])
+        top = max(0, h // 2 - art_h // 2 - 1)
+        x = max(0, (w - art_w) // 2)
+        for i, line in enumerate(PSY_ASCII):
+            self._add(top + i, x, line, curses.A_BOLD)
+        self._add(top + art_h + 1, max(0, (w - cell_width(text)) // 2), text, curses.A_BOLD)
         self.stdscr.refresh()
 
     def _draw(self):
