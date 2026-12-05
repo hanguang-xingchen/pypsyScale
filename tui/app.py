@@ -89,9 +89,21 @@ class App:
                 try:
                     scale = fetch.fetch_json(SCALE_BASE + sid + "/scale.json")
                     title = scale["title"][LANG]
+                    desc = scale.get("description", {}).get(LANG, "")
+                    meta = scale.get("meta", {})
+                    item_count = len(scale.get("items", {}).get("files", {}))
+                    # 从 scale 中估算题数
+                    try:
+                        csv_name = scale["items"]["files"][LANG]
+                        items = parse_items(fetch.fetch_text(SCALE_BASE + sid + "/" + csv_name))
+                        item_count = len(items)
+                    except Exception:
+                        pass
                 except Exception:
                     title = sid
-                self.scales.append((sid, title))
+                    desc = ""
+                    item_count = 0
+                self.scales.append((sid, title, desc, item_count, scale))
         except Exception as exc:
             self.error = "加载量表列表失败：" + type(exc).__name__ + ": " + str(exc)
 
@@ -155,9 +167,9 @@ class App:
     # ------------------------------------------------------------ 状态流转
     def _enter_scale(self):
         self._flash("量表加载中，请稍候")
-        sid = self.scales[self.cursor][0]
+        sid, title, desc, item_count, scale = self.scales[self.cursor]
         try:
-            self.scale = fetch.fetch_json(SCALE_BASE + sid + "/scale.json")
+            self.scale = scale
             csv_name = self.scale["items"]["files"][LANG]
             self.items = parse_items(fetch.fetch_text(SCALE_BASE + sid + "/" + csv_name))
             self.answers = {}
@@ -241,15 +253,54 @@ class App:
             self._add(top, 0, "（暂无量表，按 q 退出）")
             self._add(h - 1, 0, "q 退出")
             return
-        for i, (_sid, title) in enumerate(self.scales):
+
+        # 左右分栏：左侧列表，右侧描述面板
+        # 分割线位置：左侧占约 40%，右侧占约 60%
+        divider_x = min(int(w * 0.38), 30)
+        # 画分割线
+        for y in range(top, h - 1):
+            self._add(y, divider_x, "│")
+
+        # 左侧：量表列表
+        for i, (_sid, title, _desc, _count, _scale) in enumerate(self.scales):
             y = top + i
             if y >= h - 1:
                 break
-            line = "  " + str(i + 1) + ". " + title
+            line = "  " + str(i + 1) + ". " + clip(title, divider_x - 3)
             if i == self.cursor:
                 self._add(y, 0, line, curses.A_REVERSE)
             else:
                 self._add(y, 0, line)
+
+        # 右侧：描述面板
+        _sid, title, desc, item_count, scale = self.scales[self.cursor]
+        panel_x = divider_x + 2
+        panel_w = w - panel_x - 1
+
+        self._add(top, panel_x, "▎" + clip(title, panel_w - 1), curses.A_BOLD)
+        y = top + 1
+
+        # 描述文本
+        if desc:
+            for line in wrap(desc, panel_w):
+                if y >= h - 2:
+                    break
+                self._add(y, panel_x, "  " + line)
+                y += 1
+            y += 1
+
+        # 元信息
+        if item_count > 0:
+            meta_line = f"共 {item_count} 题"
+            meta_info = scale.get("meta", {})
+            author = meta_info.get("author", "")
+            year = meta_info.get("year", "")
+            if author or year:
+                meta_line += " · " + author + (" " + str(year) if year else "")
+            if y < h - 2:
+                self._add(y, panel_x, meta_line, curses.A_DIM)
+                y += 1
+
         self._add(h - 1, 0, "↑/↓ 或 j/k 选择   回车 进入   q 退出")
 
     def _draw_notice(self, h, w):
