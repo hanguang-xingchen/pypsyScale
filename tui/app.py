@@ -130,6 +130,11 @@ class App:
         elif key in (curses.KEY_DOWN, ord("j")):
             self.cursor = (self.cursor + 1) % n
         elif key in (curses.KEY_ENTER, 10, 13):
+            # 先重绘让高亮生效，再短暂停留后进入
+            self._draw()
+            self.stdscr.refresh()
+            import time
+            time.sleep(0.15)
             self._enter_scale()
         return True
 
