@@ -616,10 +616,59 @@ class Shell:
             button = dom.h('button', cls='btn btn-ghost', text=label)
             self.bag.on(button, 'click', lambda *_ , kind=kind: self.download(kind, scale, items, result_obj, payload))
             dom.add(row, button)
+
+        # Toy 环境：增加分享结果按钮
+        if js.window.toy:
+            share_btn = dom.h('button', cls='btn btn-primary', text='📤 分享结果图')
+            self.bag.on(share_btn, 'click', lambda *_: self.share_result(result_obj))
+            dom.add(row, share_btn)
+
         retry = dom.h('button', cls='btn btn-primary', text=self.t('btn_retry'))
         self.bag.on(retry, 'click', lambda *_: spawn(self.begin()))
         dom.add(bar, row, retry, dom.h('p', cls='hint', text=self.t('disclaimer')))
         dom.add(root, bar)
+
+    def share_result(self, result_obj):
+        """在 Toy 环境分享结果图，Web 环境不执行"""
+        import asyncio
+        from pyodide.ffi import create_proxy
+
+        async def _do_share():
+            try:
+                # 等待图表渲染完成
+                await asyncio.sleep(0.5)
+                # 查找图表容器，转为 base64
+                chart_node = js.document.querySelector('.chart-holder svg')
+                if not chart_node:
+                    return
+                # 通过 JS 把 SVG 转成 PNG base64
+                js_code = """
+                (function() {
+                    var svg = document.querySelector('.chart-holder svg');
+                    if (!svg) return null;
+                    var svgData = new XMLSerializer().serializeToString(svg);
+                    var canvas = document.createElement('canvas');
+                    var ctx = canvas.getContext('2d');
+                    var img = new Image();
+                    img.onload = function() {
+                        canvas.width = img.width * 2;
+                        canvas.height = img.height * 2;
+                        ctx.drawImage(img, 0, 0);
+                        window._toyShareData = canvas.toDataURL('image/png');
+                    };
+                    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+                })();
+                """
+                js.window.eval(js_code)
+                # 等待转换完成
+                await asyncio.sleep(0.3)
+                base64_data = getattr(js.window, '_toyShareData', None)
+                if base64_data:
+                    await js.window.toy.sharePicture({"base64Data": base64_data})
+            except Exception as e:
+                pass
+
+        asyncio.ensure_future(_do_share())
 
     def download(self, kind, scale, items, result_obj, payload):
         bridge = js.window.PSY
