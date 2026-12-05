@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pypsyScale · 心理学多量表评估</title>
+  <style>
+    :root {
+      --pink-50: #fff0f6;
+      --pink-100: #ffe3ee;
+      --pink-300: #f9a8d4;
+      --pink-500: #ec4899;
+      --ink: #3b2b34;
+      --ink-soft: #7a6a72;
+      --line: #f3d3e2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(236, 72, 153, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, var(--pink-50) 0%, #fff 50%, var(--pink-50) 100%);
+      color: var(--ink);
+      font: 16px/1.65 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+    }
+    .page { max-width: 860px; margin: 0 auto; padding: 20px 18px 56px; }
+    .page-head h1 { font-size: 26px; margin: 6px 0 8px; }
+    .lede { color: var(--ink-soft); margin: 0 0 22px; }
+    .scale-card {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 18px; margin-bottom: 16px;
+    }
+    .scale-card h2 { font-size: 19px; margin: 0 0 8px; }
+    .scale-desc { color: var(--ink-soft); margin: 0 0 10px; }
+    .scale-meta { font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; }
+    .btn {
+      display: inline-block; border: 0; border-radius: 10px; padding: 11px 20px;
+      font-size: 15px; cursor: pointer; text-decoration: none; text-align: center;
+    }
+    .btn-primary { background: var(--pink-500); color: #fff; }
+    .page-foot { margin-top: 28px; font-size: 12px; color: var(--ink-soft); text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="page-head">
+      <h1>选一个量表开始</h1>
+    </header>
+
+    <section class="scale-list" id="scale-list">
+      <article class="scale-card">
+        <h2>PHQ-9 抑郁症筛查量表</h2>
+        <p class="scale-desc">用于筛查抑郁症状严重程度的自评量表，由 Spitzer 等人于 1999 年开发</p>
+        <p class="scale-meta">9 题 · 单维度</p>
+        <a class="btn btn-primary" href="https://hanguang-xingchen.github.io/pypsyScale/app.html#/notice/phq-9?lang=zh-CN">开始答题</a>
+      </article>
+      <article class="scale-card">
+        <h2>GAD-7 广泛性焦虑量表</h2>
+        <p class="scale-desc">用于筛查广泛性焦虑障碍的简短自评量表，由 Spitzer 等人于 2006 年开发</p>
+        <p class="scale-meta">7 题 · 单维度</p>
+        <a class="btn btn-primary" href="https://hanguang-xingchen.github.io/pypsyScale/app.html#/notice/gad-7?lang=zh-CN">开始答题</a>
+      </article>
+      <article class="scale-card">
+        <h2>CES-D 流调中心抑郁量表</h2>
+        <p class="scale-desc">用于筛查抑郁症状的自评量表，由 Radloff 于 1977 年开发，广泛用于流行病学调查</p>
+        <p class="scale-meta">20 题 · 单维度</p>
+        <a class="btn btn-primary" href="https://hanguang-xingchen.github.io/pypsyScale/app.html#/notice/ces-d?lang=zh-CN">开始答题</a>
+      </article>
+      <article class="scale-card">
+        <h2>WHO-5 幸福感指数</h2>
+        <p class="scale-desc">由世界卫生组织开发的简短幸福感评估工具，用于测量主观心理健康状态</p>
+        <p class="scale-meta">5 题 · 单维度</p>
+        <a class="btn btn-primary" href="https://hanguang-xingchen.github.io/pypsyScale/app.html#/notice/who-5?lang=zh-CN">开始答题</a>
+      </article>
+      <article class="scale-card">
+        <h2>K10 心理困扰量表</h2>
+        <p class="scale-desc">用于筛查非特异性心理困扰的简短自评量表，由 Kessler 等人开发，广泛用于公共卫生调查</p>
+        <p class="scale-meta">10 题 · 单维度</p>
+        <a class="btn btn-primary" href="https://hanguang-xingchen.github.io/pypsyScale/app.html#/notice/k10?lang=zh-CN">开始答题</a>
+      </article>
+      <article class="scale-card">
+        <h2>PSS-10 感知压力量表</h2>
+        <p class="scale-desc">用于评估个体对生活中压力源感知程度的简短量表，由 Cohen 等人开发</p>
+        <p class="scale-meta">10 题 · 单维度</p>
+        <a class="btn btn-primary" href="https://hanguang-xingchen.github.io/pypsyScale/app.html#/notice/pss-10?lang=zh-CN">开始答题</a>
+      </article>
+      <article class="scale-card">
+        <h2>Rosenberg 自尊量表</h2>
+        <p class="scale-desc">由 Morris Rosenberg 于 1965 年开发的自尊测量工具，广泛用于心理学研究和临床实践，属于公共领域</p>
+        <p class="scale-meta">10 题 · 单维度</p>
+        <a class="btn btn-primary" href="https://hanguang-xingchen.github.io/pypsyScale/app.html#/notice/ses?lang=zh-CN">开始答题</a>
+      </article>
+      <article class="scale-card">
+        <h2>SAS 焦虑自评量表</h2>
+        <p class="scale-desc">用于评估焦虑症状严重程度的自评量表，由 Zung 于 1971 年编制，广泛用于临床和科研场景</p>
+        <p class="scale-meta">20 题 · 单维度</p>
+        <a class="btn btn-primary" href="https://hanguang-xingchen.github.io/pypsyScale/app.html#/notice/sas?lang=zh-CN">开始答题</a>
+      </article>
+      <article class="scale-card">
+        <h2>SDS 抑郁自评量表</h2>
+        <p class="scale-desc">用于评估抑郁症状严重程度的自评量表，由 Zung 于 1965 年编制，广泛用于临床筛查和疗效评估</p>
+        <p class="scale-meta">20 题 · 单维度</p>
+        <a class="btn btn-primary" href="https://hanguang-xingchen.github.io/pypsyScale/app.html#/notice/sds?lang=zh-CN">开始答题</a>
+      </article>
+      <article class="scale-card">
+        <h2>SCL-90 症状自评量表</h2>
+        <p class="scale-desc">广泛用于心理健康评估的自评量表，涵盖9个症状维度及睡眠饮食等附加项目</p>
+        <p class="scale-meta">90 题 · 多维度</p>
+        <a class="btn btn-primary" href="https://hanguang-xingchen.github.io/pypsyScale/app.html#/notice/scl-90?lang=zh-CN">开始答题</a>
+      </article>
+    </section>
+
+    <footer class="page-foot">
+      <p>本结果仅供参考，不构成医学诊断。如有疑虑请咨询专业人士。</p>
+    </footer>
+  </main>
+</body>
+</html>
