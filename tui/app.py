@@ -150,6 +150,11 @@ class App:
         for i, opt in enumerate(item.options):
             if key == ord(str(i + 1)):
                 self.answers[item.q_id] = opt.value
+                # 先重绘高亮选中态，短暂停留后再跳转
+                self._draw()
+                self.stdscr.refresh()
+                import time
+                time.sleep(0.15)
                 if self.idx < len(self.items) - 1:
                     self.idx += 1
                 return True
