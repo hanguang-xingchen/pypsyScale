@@ -5,9 +5,14 @@
 """
 from __future__ import annotations
 
+import csv
+import io
+import json
+import os
 import curses
 import locale
 import unicodedata
+from datetime import date
 
 import fetch
 from item_parser import parse_items
@@ -172,6 +177,12 @@ class App:
             self._start_quiz()
         elif key in (ord("b"), ord("B")):
             self.mode = "select"
+        elif key in (ord("1"),):
+            self._export_std()
+        elif key in (ord("2"),):
+            self._export_detail()
+        elif key in (ord("3"),):
+            self._export_csv()
         return True
 
     # ------------------------------------------------------------ 状态流转
@@ -392,7 +403,90 @@ class App:
                     break
                 self._add(y, 0, f"  {d['name']}  均分 {d['mean']:.2f}  {d['level']}")
                 y += 1
+        self._add(h - 2, 0, "1 标准报告  2 含答卷报告  3 逐题明细（均导出为文件）")
         self._add(h - 1, 0, "r 重测   b 返回列表   q 退出")
+
+    # ------------------------------------------------------------ 导出
+    def _export_filename(self, kind, extension):
+        day = date.today().isoformat()
+        sid = self.scale["id"]
+        # 优先写入当前目录，失败则退回临时目录
+        base_dir = os.getcwd()
+        try:
+            if os.access(base_dir, os.W_OK):
+                return os.path.join(base_dir, f"{sid}-{kind}-{day}.{extension}")
+        except Exception:
+            pass
+        import tempfile
+        return os.path.join(tempfile.gettempdir(), f"{sid}-{kind}-{day}.{extension}")
+
+    def _export_std(self):
+        sid = self.scale["id"]
+        payload = {
+            "version": 2,
+            "date": date.today().isoformat(),
+            "scaleId": sid,
+            "language": LANG,
+            "summary": {
+                "rawTotal": self.result.raw_total,
+                "reportScore": self.result.report_score,
+                "mean": self.result.mean,
+                "itemCount": self.result.item_count,
+                "bandIndex": self.result.band_index,
+                "level": self.result.level,
+                "advice": self.result.advice,
+                "color": self.result.color,
+            },
+        }
+        if self.result.flags:
+            payload["summary"]["flags"] = self.result.flags
+        path = self._export_filename("report", "json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        self.error = f"✓ 标准报告已保存：{path}"
+
+    def _export_detail(self):
+        sid = self.scale["id"]
+        payload = {
+            "version": 2,
+            "date": date.today().isoformat(),
+            "scaleId": sid,
+            "language": LANG,
+            "summary": {
+                "rawTotal": self.result.raw_total,
+                "reportScore": self.result.report_score,
+                "mean": self.result.mean,
+                "itemCount": self.result.item_count,
+                "bandIndex": self.result.band_index,
+                "level": self.result.level,
+                "advice": self.result.advice,
+                "color": self.result.color,
+            },
+        }
+        if self.result.flags:
+            payload["summary"]["flags"] = self.result.flags
+        payload["answers"] = self.result.answers
+        path = self._export_filename("report-detail", "json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        self.error = f"✓ 含答卷报告已保存：{path}"
+
+    def _export_csv(self):
+        headers = ["题号", "题目", "所选选项", "分值"]
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(headers)
+        for item, value in zip(self.items, self.result.answers):
+            opt_text = ""
+            for opt in item.options:
+                if opt.value == value:
+                    opt_text = opt.text
+                    break
+            writer.writerow([item.q_id, item.text, opt_text, value])
+        path = self._export_filename("detail", "csv")
+        with open(path, "w", encoding="utf-8-sig") as f:
+            f.write(buffer.getvalue())
+        self.error = f"✓ 逐题明细已保存：{path}"
 
 
 def main():
