@@ -199,4 +199,33 @@
     askConfirm,
     ready,
   };
+
+  // ------------------------------------------------------------ Toy 安全区适配
+  // 检测到 B站 Toy 环境时，自动读取 safeArea 并给页面顶部/底部留白
+  function applyToySafeArea() {
+    if (!window.toy) return;
+    toy.getContainerState().then(function(state) {
+      var top = (state.safeArea && state.safeArea.top) || 0;
+      var bottom = (state.safeArea && state.safeArea.bottom) || 0;
+      document.body.style.paddingTop = top + 'px';
+      document.body.style.paddingBottom = bottom + 'px';
+    }).catch(function() {});
+
+    // 监听容器状态变化（横竖屏切换、沉浸模式切换等）
+    try {
+      var off = toy.onContainerChange(function(next) {
+        var t = (next.safeArea && next.safeArea.top) || 0;
+        var b = (next.safeArea && next.safeArea.bottom) || 0;
+        document.body.style.paddingTop = t + 'px';
+        document.body.style.paddingBottom = b + 'px';
+      });
+    } catch (e) {}
+  }
+
+  // DOM 就绪后立即执行
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyToySafeArea);
+  } else {
+    applyToySafeArea();
+  }
 })();

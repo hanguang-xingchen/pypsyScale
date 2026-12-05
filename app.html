@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>pypsyScale · 浏览器内 Python 引擎</title>
+  <link rel="icon" type="image/png" href="toy-icon.png">
   <link rel="stylesheet" href="css/style.css">
 
   <!-- 版本锁死：PyScript 是日历版本，升级需重跑 tests/run_shell_pyodide.mjs 与真浏览器验证 -->
@@ -18,7 +19,7 @@
   <main class="shell stack">
     <header class="card" style="display:flex;align-items:center;gap:12px;justify-content:space-between">
       <span id="engine-badge" class="badge badge-engine">引擎启动中</span>
-      <a id="home-link" class="hint" href="index.html">← 换量表</a>
+      <a id="home-link" class="hint" href="javascript:history.back()">← 返回</a>
     </header>
 
     <div id="boot" class="boot-panel">
